@@ -63,6 +63,19 @@ ruff check . && ruff format --check .
 pytest
 ```
 
+The API needs the `server` extra (included in `dev`) and reads its settings from
+the environment:
+
+```bash
+export RUNVAULT_DATABASE_URL=postgresql://runvault:runvault@localhost:5432/runvault
+export RUNVAULT_S3_ENDPOINT_URL=http://localhost:9000
+export RUNVAULT_S3_ACCESS_KEY=runvault
+export RUNVAULT_S3_SECRET_KEY=runvault-secret
+uvicorn --factory runvault.api.app:create_app
+```
+
+`GET /health` answers once it is up.
+
 The full system will be tested on a small SLURM cluster in Docker whose compute
 containers cannot reach the API, using an MPI finite element solver as the
 workload. The main scenario submits 20 jobs, kills one partway, cuts the
