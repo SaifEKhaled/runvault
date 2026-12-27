@@ -1,0 +1,74 @@
+# RunVault
+
+RunVault records what a batch job actually ran, so a result can still be
+explained or repeated after the job script has changed and scratch has been
+purged. It is written for SLURM clusters where the compute nodes have no
+internet access.
+
+It goes in the job script, in front of the command you already use:
+
+```bash
+#!/bin/bash
+#SBATCH --nodes=2
+#SBATCH --ntasks-per-node=32
+#SBATCH --time=02:00:00
+
+runvault run -- mpirun ./wave_solver params.prm
+```
+
+> Early development. The package installs and has a test setup, but `run`,
+> `sync`, `trace` and `compare` are not implemented yet. This page describes
+> what is being built.
+
+## What gets recorded
+
+For each run: the git commit, the command line and parameters, the environment,
+the SLURM job details, start and end time, exit status, and a hash of every
+output file. A job that crashes or is killed still leaves a record, marked as
+failed or incomplete.
+
+Records go to a folder on the shared filesystem, so recording never depends on
+the network. Uploading is a separate step, done from the login node:
+
+```bash
+runvault sync
+```
+
+An interrupted sync can be run again without creating duplicates. Files are
+checked against their hash on arrival.
+
+Later, starting from a plot or a solution file:
+
+```bash
+runvault trace wave_t040.png     # which run made this file?
+runvault compare 41 57           # what changed between these two?
+```
+
+## Architecture
+
+![Compute nodes write to the shared filesystem, the login node syncs records to the API and files to MinIO](docs/architecture.svg)
+
+The API is written in FastAPI and keeps the run records in PostgreSQL. Output
+files go to MinIO through boto3, so another S3-compatible store can take its
+place.
+
+## Development
+
+Python 3.11 or newer.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+ruff check . && ruff format --check .
+pytest
+```
+
+The full system will be tested on a small SLURM cluster in Docker whose compute
+containers cannot reach the API, using an MPI finite element solver as the
+workload. The main scenario submits 20 jobs, kills one partway, cuts the
+connection during the sync, and expects exactly 20 runs on the server with
+every hash matching.
+
+## License
+
+[MIT](LICENSE)
