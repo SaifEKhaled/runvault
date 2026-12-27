@@ -1,0 +1,56 @@
+# local development only, the passwords are not secret
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    environment:
+      RUNVAULT_DATABASE_URL: postgresql://runvault:runvault@postgres:5432/runvault
+      RUNVAULT_S3_ENDPOINT_URL: http://minio:9000
+      RUNVAULT_S3_ACCESS_KEY: runvault
+      RUNVAULT_S3_SECRET_KEY: runvault-secret
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres:
+    image: postgres:17.12
+    environment:
+      POSTGRES_USER: runvault
+      POSTGRES_PASSWORD: runvault
+      POSTGRES_DB: runvault
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      # over TCP, the init phase only listens on the socket
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "runvault"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    build:
+      context: docker
+      dockerfile: minio.Dockerfile
+    environment:
+      MINIO_ROOT_USER: runvault
+      MINIO_ROOT_PASSWORD: runvault-secret
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
+    volumes: ["miniodata:/data"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+  miniodata:

@@ -76,6 +76,16 @@ uvicorn --factory runvault.api.app:create_app
 
 `GET /health` answers once it is up.
 
+To run the API with PostgreSQL and MinIO in Docker instead:
+
+```bash
+docker compose up --build --wait
+curl localhost:8000/health
+```
+
+MinIO no longer publishes images, so the first build compiles it from source and
+takes a few minutes. The MinIO console is on port 9001.
+
 The full system will be tested on a small SLURM cluster in Docker whose compute
 containers cannot reach the API, using an MPI finite element solver as the
 workload. The main scenario submits 20 jobs, kills one partway, cuts the
