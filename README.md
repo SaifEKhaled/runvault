@@ -67,7 +67,7 @@ The API needs the `server` extra (included in `dev`) and reads its settings from
 the environment:
 
 ```bash
-export RUNVAULT_DATABASE_URL=postgresql://runvault:runvault@localhost:5432/runvault
+export RUNVAULT_DATABASE_URL=postgresql+psycopg://runvault:runvault@localhost:5432/runvault
 export RUNVAULT_S3_ENDPOINT_URL=http://localhost:9000
 export RUNVAULT_S3_ACCESS_KEY=runvault
 export RUNVAULT_S3_SECRET_KEY=runvault-secret

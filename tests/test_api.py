@@ -6,7 +6,7 @@ from runvault.api.app import create_app
 from runvault.api.settings import Settings
 
 ENV = {
-    "RUNVAULT_DATABASE_URL": "postgresql://runvault:dbpass@localhost/runvault",
+    "RUNVAULT_DATABASE_URL": "postgresql+psycopg://runvault:dbpass@localhost/runvault",
     "RUNVAULT_S3_ENDPOINT_URL": "http://localhost:9000",
     "RUNVAULT_S3_ACCESS_KEY": "runvault",
     "RUNVAULT_S3_SECRET_KEY": "s3pass",
