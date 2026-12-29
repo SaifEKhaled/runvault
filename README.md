@@ -71,6 +71,7 @@ export RUNVAULT_DATABASE_URL=postgresql+psycopg://runvault:runvault@localhost:54
 export RUNVAULT_S3_ENDPOINT_URL=http://localhost:9000
 export RUNVAULT_S3_ACCESS_KEY=runvault
 export RUNVAULT_S3_SECRET_KEY=runvault-secret
+alembic upgrade head
 uvicorn --factory runvault.api.app:create_app
 ```
 
@@ -80,6 +81,7 @@ To run the API with PostgreSQL and MinIO in Docker instead:
 
 ```bash
 docker compose up --build --wait
+docker compose exec api alembic upgrade head
 curl localhost:8000/health
 ```
 
