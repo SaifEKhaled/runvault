@@ -46,4 +46,4 @@ def app(alembic_config):
 def client(app):
     yield TestClient(app)
     with app.state.engine.begin() as connection:
-        connection.execute(text("TRUNCATE projects, runs"))
+        connection.execute(text("TRUNCATE projects CASCADE"))

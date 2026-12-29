@@ -3,7 +3,16 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import DateTime, Enum, ForeignKey, MetaData, func
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    Enum,
+    ForeignKey,
+    MetaData,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -74,3 +83,40 @@ class Run(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     project: Mapped[Project] = relationship(back_populates="runs")
+    artifacts: Mapped[list["Artifact"]] = relationship(back_populates="run")
+    metrics: Mapped[list["Metric"]] = relationship(back_populates="run")
+
+
+class Artifact(Base):
+    __tablename__ = "artifacts"
+    __table_args__ = (
+        UniqueConstraint("run_id", "path"),
+        CheckConstraint("size >= 0", name="size"),
+        CheckConstraint("sha256 ~ '^[0-9a-f]{64}$'", name="sha256"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("runs.id"))
+    path: Mapped[str]
+    size: Mapped[int] = mapped_column(BigInteger)
+    # not unique, two runs can write identical files
+    sha256: Mapped[str] = mapped_column(index=True)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+    run: Mapped[Run] = relationship(back_populates="artifacts")
+
+
+class Metric(Base):
+    __tablename__ = "metrics"
+    # without nulls not distinct, a metric with no step could be stored twice
+    __table_args__ = (
+        UniqueConstraint("run_id", "name", "step", postgresql_nulls_not_distinct=True),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("runs.id"))
+    name: Mapped[str]
+    step: Mapped[int | None]
+    value: Mapped[float]
+
+    run: Mapped[Run] = relationship(back_populates="metrics")
