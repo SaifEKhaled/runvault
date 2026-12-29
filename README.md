@@ -63,6 +63,8 @@ ruff check . && ruff format --check .
 pytest
 ```
 
+The tests start a temporary PostgreSQL, so Docker has to be running.
+
 The API needs the `server` extra (included in `dev`) and reads its settings from
 the environment:
 

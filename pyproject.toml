@@ -15,7 +15,13 @@ server = [
     "sqlalchemy>=2.0",
     "uvicorn>=0.30",
 ]
-dev = ["runvault[server]", "httpx2>=2.0", "pytest>=8", "ruff>=0.6"]
+dev = [
+    "runvault[server]",
+    "httpx2>=2.0",
+    "pytest>=8",
+    "ruff>=0.6",
+    "testcontainers>=4.16",
+]
 
 [project.scripts]
 runvault = "runvault.cli:app"
