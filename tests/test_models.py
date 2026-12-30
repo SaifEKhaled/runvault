@@ -11,7 +11,7 @@ SHA = "ab" * 32
 
 
 @pytest.fixture
-def session(app, client):
+def session(app, clean_db):
     with Session(app.state.engine) as session:
         yield session
 

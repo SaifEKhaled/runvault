@@ -108,7 +108,7 @@ class Artifact(Base):
 
 class Metric(Base):
     __tablename__ = "metrics"
-    # without nulls not distinct, a metric with no step could be stored twice
+    # step is null for metrics reported once
     __table_args__ = (
         UniqueConstraint("run_id", "name", "step", postgresql_nulls_not_distinct=True),
     )

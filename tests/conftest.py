@@ -43,7 +43,12 @@ def app(alembic_config):
 
 
 @pytest.fixture
-def client(app):
-    yield TestClient(app)
+def clean_db(app):
+    yield
     with app.state.engine.begin() as connection:
         connection.execute(text("TRUNCATE projects CASCADE"))
+
+
+@pytest.fixture
+def client(app, clean_db):
+    return TestClient(app)

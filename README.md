@@ -16,8 +16,8 @@ It goes in the job script, in front of the command you already use:
 runvault run -- mpirun ./wave_solver params.prm
 ```
 
-> Early development. The package installs and has a test setup, but `run`,
-> `sync`, `trace` and `compare` are not implemented yet. This page describes
+> Early development. The API can store and return runs. The `run`, `sync`,
+> `trace` and `compare` commands are not implemented yet, this page describes
 > what is being built.
 
 ## What gets recorded
@@ -65,6 +65,12 @@ pytest
 
 The tests start a temporary PostgreSQL, so Docker has to be running.
 
+Later, the full system will be tested on a small SLURM cluster in Docker whose compute
+containers cannot reach the API, using an MPI finite element solver as the
+workload. The main scenario submits 20 jobs, kills one partway, cuts the
+connection during the sync, and expects exactly 20 runs on the server with
+every hash matching.
+
 The API needs the `server` extra (included in `dev`) and reads its settings from
 the environment:
 
@@ -89,12 +95,6 @@ curl localhost:8000/health
 
 MinIO no longer publishes images, so the first build compiles it from source and
 takes a few minutes. The MinIO console is on port 9001.
-
-The full system will be tested on a small SLURM cluster in Docker whose compute
-containers cannot reach the API, using an MPI finite element solver as the
-workload. The main scenario submits 20 jobs, kills one partway, cuts the
-connection during the sync, and expects exactly 20 runs on the server with
-every hash matching.
 
 ## License
 
